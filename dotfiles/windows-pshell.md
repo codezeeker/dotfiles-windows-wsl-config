@@ -59,6 +59,50 @@ npm --version
 
 Use the nvm-managed `npm` to install npm packages. Global npm packages are associated with the active Node.js version, so reinstall them when switching versions.
 
+### Manage Java versions with SDKMAN! in WSL
+
+Like nvm for Node.js, SDKMAN! lets you install and switch between Java distributions and versions. SDKMAN! does not run natively in PowerShell; its Windows options include WSL and Git Bash with additional tooling.
+
+From PowerShell, open the Ubuntu WSL shell:
+
+```powershell
+wsl -d Ubuntu
+```
+
+Inside WSL, follow the [SDKMAN! installation and Java usage steps](wsl/SETUP_PLAYBOOK.md#6a-install-sdkman-for-java). Use `sdk list java`, `sdk install java`, `sdk use java <identifier>`, and `sdk default java <identifier>` there; the identifier comes from `sdk list java`. Type `exit` to return to PowerShell.
+
+WSL's SDKMAN! manages Linux JDKs only. It does not change `java`, `JAVA_HOME`, or Java versions in native PowerShell; Windows Java requires a separate Windows JDK installation and configuration.
+
+### Optional: Gradle or Maven
+
+Install only the build tool your project needs. Prefer its wrapper, which uses the project's configured version and can download it on first use. From the project directory in PowerShell, use the relevant wrapper if present. For Gradle:
+
+```powershell
+.\gradlew.bat --version
+```
+
+For Maven:
+
+```powershell
+.\mvnw.cmd --version
+```
+
+Both require a compatible Windows JDK; check the project's requirements. If a standalone tool is needed, check for it with `Get-Command gradle` or `Get-Command mvn`, and check its version with `gradle --version` or `mvn --version`.
+
+If the needed tool is missing, install [Scoop](https://scoop.sh/) using its instructions, then install Gradle:
+
+```powershell
+scoop install main/gradle
+```
+
+Or install Maven:
+
+```powershell
+scoop install main/maven
+```
+
+Open a new PowerShell session if needed, then verify with `gradle --version` or `mvn --version`. Check the project's required version before using a standalone install; see the [Gradle](https://docs.gradle.org/current/userguide/installation.html) and [Maven](https://maven.apache.org/install.html) installation guides for alternatives. For WSL builds, use the separate [WSL build-tool steps](wsl/SETUP_PLAYBOOK.md#6b-optional-gradle-or-maven).
+
 ### WSL tools and Windows equivalents
 
 | WSL tool or feature | Windows equivalent |
@@ -74,7 +118,28 @@ Use the nvm-managed `npm` to install npm packages. Global npm packages are assoc
 | `tmux` | Use Windows Terminal tabs and panes |
 | `pipx`, `npm`, `cargo` | Install Python, nvm-windows, and Rustup above; use `py -m pip install --user pipx` if you need pipx |
 
-`maven`, `lynx`, and Linux shell plugins are not required for this PowerShell setup. Keep using their WSL versions if a Windows build is not needed. Windows includes `tree` and `curl.exe`; there is no need to install separate Winget packages for them.
+Gradle, Maven, `lynx`, and Linux shell plugins are not required for this PowerShell setup. Use WSL tools for WSL builds and Windows tools for native builds. Windows includes `tree` and `curl.exe`; there is no need to install separate Winget packages for them.
+
+### Additional optional CLI tools
+
+Install only what you need. Check each command with `Get-Command <tool>` first (replace `<tool>` with its name). Windows `curl.exe`, the `wget` equivalent, and the alternative to `tmux` are already covered above; `snap` is Linux-only and can be set up in [WSL](wsl/SETUP_PLAYBOOK.md#additional-optional-cli-tools).
+
+For the following native Windows tools, first install [Scoop](https://scoop.sh/) if needed, then run only the desired command:
+
+| Tool | Use | Optional installation |
+|---|---|---|
+| `k9s` | Browse Kubernetes clusters in a terminal | `scoop install main/k9s` |
+| `kubectl` | Manage Kubernetes resources | `scoop install main/kubectl` |
+| `jq` | Filter and transform JSON | `scoop install main/jq` |
+| `gh` | Work with GitHub issues, pull requests, and repositories | `scoop install main/gh` |
+
+Use a kubectl version compatible with the target cluster. For `lazygit`, a terminal UI for Git, run `winget install --id JesseDuffield.lazygit --exact`. For Azure CLI (`az`), which manages Azure resources, run `winget install --id Microsoft.AzureCLI --exact`. Reopen PowerShell if needed, then check each selected tool's version (for example, `az version` or `lazygit --version`).
+
+**PostgreSQL client (`psql`):** Query PostgreSQL databases. Download an appropriate Windows binary ZIP from the [PostgreSQL Windows downloads page](https://www.postgresql.org/download/windows/), extract it, and add its `bin` directory to your Windows `PATH`. Open a new PowerShell session and run `psql --version`. The archive contains server binaries too; extracting it does not require setting up a server.
+
+**SQL Server tools (`sqlcmd` and `bcp`):** Run SQL scripts or bulk import/export SQL Server data. Download and install the Microsoft Command Line Utilities and required ODBC driver from the [bcp installation guide](https://learn.microsoft.com/en-us/sql/tools/bcp/bcp-download-install?view=sql-server-ver17); the utilities include both `bcp` and ODBC `sqlcmd`. Reopen PowerShell and check `bcp -v` and `sqlcmd -?`. These tools are separate from PostgreSQL's `psql`.
+
+**pnpm:** Manage Node.js packages and workspaces. With the desired nvm-windows Node.js version active, run `npm install -g pnpm@latest`, then `pnpm --version`. Use the version required by the project; global npm packages may need reinstalling when switching Node versions.
 
 If you also want pipx-managed Python tools such as the ones in the WSL productivity guide:
 

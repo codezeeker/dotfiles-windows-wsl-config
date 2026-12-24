@@ -160,9 +160,25 @@ tldr --version
 
 ---
 
-## 10. Powerlevel10k (Zsh prompt theme)
+## 10. Oh My Zsh (optional Zsh framework)
+
+Oh My Zsh manages Zsh configuration and provides themes, plugins, aliases, and completions, including a Git plugin. It is optional; Powerlevel10k also works without it.
+
+Install Zsh, Git, and curl first, as described in the setup playbook. The installer backs up an existing `~/.zshrc` as `~/.zshrc.pre-oh-my-zsh` and creates a new one. After installation, copy any settings you need from the backup into the new file, including nvm and SDKMAN! initialization if present. Review the [installer](https://github.com/ohmyzsh/ohmyzsh/blob/master/tools/install.sh) before running it:
+
+```bash
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+```
+
+The unattended option does not change the default shell or start a new one. Edit `~/.zshrc` to select plugins and restore your settings, then start a new Zsh shell or run `source ~/.zshrc` from Zsh. Installing the Ubuntu autosuggestions and syntax-highlighting packages does not automatically enable them in your configuration.
+
+---
+
+## 11. Powerlevel10k (Zsh prompt theme)
 
 **Status:** Not in apt — manual install via git
+
+If using Oh My Zsh, set `ZSH_THEME=""` in `~/.zshrc` to disable its default theme. The source command below appends Powerlevel10k after Oh My Zsh's initialization. If not using Oh My Zsh, the same manual install works with a regular Zsh configuration.
 
 **Install:**
 ```bash
@@ -194,5 +210,6 @@ Then set the font in Windows Terminal → Settings → Ubuntu profile → Font f
 | MongoDB Atlas CLI | apt (MongoDB repo) | Medium |
 | buku | pipx | Low |
 | tlrc | Binary release | Low |
+| Oh My Zsh | Official installer | Optional (shell framework) |
 | Powerlevel10k | git clone | High (aesthetic) |
 

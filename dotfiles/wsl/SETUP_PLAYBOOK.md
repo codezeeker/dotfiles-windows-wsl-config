@@ -5,6 +5,7 @@ This playbook recreates the working terminal environment on another Windows desk
 ## What this sets up
 
 - Ubuntu on WSL with Zsh as the default shell.
+- SDKMAN! for managing Java versions in WSL.
 - `eza` and `zoxide`, with optional shell customisation, history search, and plugins.
 - Alacritty on Windows launching directly into Ubuntu home.
 - `xterm` as an optional lightweight GUI terminal inside WSL.
@@ -44,7 +45,6 @@ sudo apt update && sudo apt install -y \
   gnupg \
   groovy \
   lynx \
-  maven \
   neovim \
   pipx \
   tmux \
@@ -126,13 +126,88 @@ Then start Zsh:
 exec zsh
 ```
 
-If you have a shell config from another machine, back up your existing `~/.zshrc` before installing it. Configure your prompt, plugins, and `zoxide` initialization separately.
+If you have a shell config from another machine, back up your existing `~/.zshrc` before installing it. Configure your prompt, plugins, and `zoxide` initialization separately. For an optional shell framework, see [Oh My Zsh](pending_installs.md#10-oh-my-zsh-optional-zsh-framework) before installing Powerlevel10k.
 
 If WSL still opens Bash, shut it down from Windows and reopen:
 
 ```powershell
 wsl --shutdown
 ```
+
+## 6a. Install SDKMAN! for Java
+
+SDKMAN! manages multiple Java distributions and versions, much like nvm manages Node.js. It can switch versions for the current shell or set a default for new shells; it also supports other JVM tools. Install it inside WSL after any optional Oh My Zsh setup, which can replace `~/.zshrc`.
+
+In the WSL Zsh shell, install the prerequisites and follow the [official installation guide](https://sdkman.io/install/):
+
+```bash
+sudo apt update && sudo apt install -y curl zip unzip
+(set -o pipefail; curl -fsSL "https://get.sdkman.io" | bash)
+source "$HOME/.sdkman/bin/sdkman-init.sh"
+sdk version
+```
+
+The installer normally adds initialization to the shell configuration. If `sdk` is unavailable in a new Zsh shell, ensure this is at the end of `~/.zshrc`:
+
+```bash
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+```
+
+List available Java distributions and install the default:
+
+```bash
+sdk list java
+sdk install java
+sdk current java
+java -version
+```
+
+To install or switch to a specific distribution, replace `<identifier>` with an exact identifier from `sdk list java`:
+
+```text
+sdk install java <identifier>
+sdk use java <identifier>
+sdk default java <identifier>
+```
+
+`use` affects the current shell; `default` applies to subsequent shells. For a project-specific version, use an existing `.sdkmanrc` or run `sdk env init` in the project directory to create one. Edit it as needed, then run `sdk env` to activate it in the current shell. See the [SDKMAN! usage guide](https://sdkman.io/usage/) for details.
+
+SDKMAN! in WSL installs Linux JDKs for WSL; it does not install or switch the Java used by native Windows PowerShell.
+
+## 6b. Optional: Gradle or Maven
+
+Use the build tool required by each project; neither is needed for the base setup. Gradle projects often include `gradlew`, while Maven projects may include `mvnw`. Prefer the project's wrapper: it uses the version configured by the project and can download it on first use. Both need a compatible JDK; check the project's requirements.
+
+From the project directory, use the relevant wrapper if present. For Gradle:
+
+```bash
+./gradlew --version
+```
+
+For Maven:
+
+```bash
+./mvnw --version
+```
+
+If there is no wrapper and you need a standalone tool, first check whether it is already installed with `command -v gradle` or `command -v mvn`, then check its version with `gradle --version` or `mvn --version`.
+
+If needed, install Gradle using SDKMAN! in WSL:
+
+```bash
+sdk list gradle
+sdk install gradle
+```
+
+Or install Maven:
+
+```bash
+sdk list maven
+sdk install maven
+```
+
+For a project that requires a particular version, use `sdk install gradle <version>` or `sdk install maven <version>` with a version from the corresponding list. Verify with `gradle --version` or `mvn --version`. If another installation is already on `PATH`, check which executable is selected before installing another.
 
 ## 7. Verify shell setup
 
@@ -246,7 +321,37 @@ See the included reference file:
 dotfiles/wsl/pending_installs.md
 ```
 
-This contains AWS CLI, Terraform, kubectl, k9s, Powerlevel10k, and related commands.
+This contains AWS CLI, Terraform, kubectl, k9s, optional Oh My Zsh and Powerlevel10k, and related commands.
+
+### Additional optional CLI tools
+
+Install only what you need in WSL. Check first with `command -v <tool>` (replace `<tool>` with the command name); the guides describe packages, not what is currently installed on your machine.
+
+`wget` and `curl` download or transfer data, and `tmux` manages terminal sessions; all three are already in the base package list. The pending installs guide already covers [kubectl](pending_installs.md#2-kubectl-kubernetes-cli), for Kubernetes commands, and [k9s](pending_installs.md#4-k9s-kubernetes-tui), for browsing clusters in a terminal.
+
+| Tool | Use | Optional Ubuntu installation |
+|---|---|---|
+| `jq` | Filter and transform JSON | `sudo apt install jq` |
+| `psql` | Query PostgreSQL databases | `sudo apt install postgresql-client` |
+| `gh` | Work with GitHub issues, pull requests, and repositories | `sudo apt install gh` |
+
+Run `sudo apt update` first if package indexes are stale. Verify the selected tool with `jq --version`, `psql --version`, or `gh --version`. Ubuntu repository versions may lag upstream.
+
+**Azure CLI (`az`):** Manage Azure resources. Follow Microsoft's [Ubuntu apt installation](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-linux?pivots=apt) to configure its repository and install `azure-cli`, then run `az version`.
+
+**SQL Server tools (`sqlcmd` and `bcp`):** Run SQL scripts or bulk import/export SQL Server data. Follow Microsoft's [Ubuntu instructions](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/setup-tools?view=sql-server-ver17#ubuntu) for the Microsoft repository and `mssql-tools18`. Add `/opt/mssql-tools18/bin` to your Zsh `PATH` if needed, then check `sqlcmd -?` and `bcp -v`. These are SQL Server tools, separate from PostgreSQL's `psql`.
+
+**lazygit:** Browse and manage Git changes in a terminal UI. Review the [upstream installer](https://github.com/jesseduffield/lazygit/blob/HEAD/install.sh), then run:
+
+```bash
+(set -o pipefail; curl -fsSL https://raw.githubusercontent.com/jesseduffield/lazygit/HEAD/install.sh | sh)
+```
+
+The installer uses `~/.local/bin`; add it to your `PATH` if needed, then verify with `lazygit --version`.
+
+**pnpm:** Manage Node.js packages and workspaces. After enabling the desired nvm-managed Node.js version, install with `npm install -g pnpm@latest` and verify with `pnpm --version`. Use the version required by the project; npm global packages may need reinstalling when switching Node versions.
+
+**snap:** Install and manage Snap packages. It is optional and runs inside WSL, not native Windows. Check `snap version` and `ps -p 1 -o comm=`; Snap requires systemd. If needed, follow Microsoft's [WSL systemd setup](https://learn.microsoft.com/en-us/windows/wsl/systemd), then install `snapd` with `sudo apt install snapd` and verify `snap version`. Enabling systemd may require `wsl --shutdown`, which stops all WSL distributions.
 
 ## 13. Back up the new machine immediately
 
