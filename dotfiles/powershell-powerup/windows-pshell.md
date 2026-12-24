@@ -302,22 +302,17 @@ function lt2 {
 Set-Alias -Name grep -Value rg.exe
 Set-Alias -Name vi -Value nvim.exe
 
-# Git for Windows aliases are machine-specific; see the path note below.
+# Git for Windows' tac utility; the existing Windows OpenSSH commands are unchanged.
 $gitExe = (Get-Command git.exe -ErrorAction Stop).Source
 $gitRoot = Split-Path (Split-Path $gitExe -Parent) -Parent
 $gitUsrBin = Join-Path $gitRoot 'usr\bin'
 Set-Alias -Name tac -Value (Join-Path $gitUsrBin 'tac.exe')
-Set-Alias -Name ssh -Value (Join-Path $gitUsrBin 'ssh.exe')
-Set-Alias -Name ssh-keygen -Value (Join-Path $gitUsrBin 'ssh-keygen.exe')
-Set-Alias -Name ssh-add -Value (Join-Path $gitUsrBin 'ssh-add.exe')
-Set-Alias -Name scp -Value (Join-Path $gitUsrBin 'scp.exe')
-Set-Alias -Name sftp -Value (Join-Path $gitUsrBin 'sftp.exe')
 
 Import-Module PSFzf
 Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
 ```
 
-The Git aliases above assume the standard `...\Git\cmd\git.exe` layout and intentionally select Git for Windows' OpenSSH client. Check `Get-Command git.exe` and the files in Git's `usr\bin` first. Keep your existing SSH configuration and private keys out of this repository. If you prefer Windows' OpenSSH client, omit the SSH aliases. The reference profile keeps PowerShell's normal `cd` and `ls` behavior.
+The `tac` alias assumes the standard `...\Git\cmd\git.exe` layout. This setup keeps the existing Windows OpenSSH commands and PowerShell's normal `cd` and `ls` behavior unchanged.
 
 Create `minimal-blue.omp.json` beside the profile from the [prompt theme reference](minimal-blue-prompt.md). Then save the profile and reload it:
 
@@ -329,7 +324,7 @@ PSReadLine provides syntax highlighting, and PowerShell provides Tab completion 
 
 The Oh My Posh theme shows a folder icon and up to two directory names, the Git branch, a failure exit code, and right-aligned 24-hour time when it fits. Initialize Oh My Posh before mise activation so mise can wrap the prompt, and replace any old prompt initialization rather than defining two prompts.
 
-Git for Windows also provides `tac.exe` and OpenSSH, commonly under `C:\Program Files\Git\usr\bin`. If you want to use those versions, locate and configure them explicitly for your installation rather than copying the other machine's absolute paths or replacing your existing SSH configuration. Do not copy private keys or credentials into the repository.
+Git for Windows provides `tac.exe`, commonly under `C:\Program Files\Git\usr\bin`; the profile resolves it relative to the installed Git executable. Do not copy private keys or credentials into the repository.
 
 ### Fuzzy history and file selection
 

@@ -12,7 +12,7 @@ Use this as a migration checklist. The boxes are intentionally unchecked; verify
 - [ ] Install Git and verify the prompt's branch display.
 - [ ] Install ripgrep, fd, eza, and zoxide; configure and test profile helpers.
 - [ ] Install glow, bottom, dust, Neovim, bat, and wget; verify curl is available.
-- [ ] Configure `tac` and, if desired, Git for Windows OpenSSH aliases.
+- [ ] Configure `tac` using Git for Windows; retain Windows OpenSSH.
 - [ ] Configure bat's built-in pager.
 
 ## Language runtimes and tools
