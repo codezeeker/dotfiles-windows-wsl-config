@@ -23,7 +23,12 @@ dotfiles/
     pending_installs.md
     productivity_tools.md
     SETUP_PLAYBOOK.md
-  windows-pshell.md
+  powershell-powerup/
+    minimal-blue-prompt.md
+    neovim-setup.md
+    setup-checklist.md
+    tools-manual.md
+    windows-pshell.md
 ```
 
 ## 1. Clone this repo

@@ -65,7 +65,7 @@ node --version
 npm --version
 ```
 
-For native Windows PowerShell, use nvm-windows as described in [`windows-pshell.md`](../windows-pshell.md). Global npm packages are associated with the active Node.js version.
+For native Windows PowerShell, use nvm-windows as described in [`windows-pshell.md`](../powershell-powerup/windows-pshell.md). Global npm packages are associated with the active Node.js version.
 
 **Install all:**
 ```bash
